@@ -1,0 +1,24 @@
+{
+  "name": "botwa",
+  "version": "1.0.0",
+  "description": "WhatsApp bot berbasis Node.js (elaina-baileys), Google ADK agent, sticker tools, manajemen grup, dan web dashboard.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "@google/adk": "^2.5.0",
+    "@rexxhayanasi/elaina-baileys": "github:rexxzyid/elaina-baileys",
+    "@whiskeysockets/baileys": "^7.0.0-rc14",
+    "express": "^5.3.0",
+    "node-cache": "^5.1.2",
+    "node-webpmux": "^3.2.1",
+    "pino": "^10.4.0",
+    "qrcode-terminal": "^0.12.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

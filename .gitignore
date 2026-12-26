@@ -1,0 +1,9 @@
+node_modules/
+session/
+.env
+.npm/
+dist/
+test_*.js
+Screenshot_*.jpg
+*.log
+.DS_Store

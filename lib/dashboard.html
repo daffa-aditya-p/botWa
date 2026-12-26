@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusBot &bull; Control Center</title>
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM & MODERN THEME TOKENS (ZERO EXTERNAL CDN DEPENDENCY)
+       Crafted with high craft: matte zinc surfaces, hairline borders, clean typography
+       ========================================================================== */
+    :root {
+      --bg-base: #09090b;
+      --bg-surface: #111115;
+      --bg-surface-elevated: #16161c;
+      --bg-surface-hover: #1c1c24;
+      --bg-well: #0d0d11;
+      --bg-input: #121217;
+
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-muted: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.22);
+
+      --text-primary: #f4f4f7;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --text-dim: #52525b;
+
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.28);
+
+      --indigo: #6366f1;
+      --indigo-bg: rgba(99, 102, 241, 0.12);
+      --indigo-border: rgba(99, 102, 241, 0.28);
+
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.28);
+
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.12);
+      --rose-border: rgba(244, 63, 94, 0.28);
+
+      --cyan: #06b6d4;
+      --cyan-bg: rgba(6, 182, 212, 0.12);
+      --cyan-border: rgba(6, 182, 212, 0.28);
+
+      --purple: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.12);
+      --purple-border: rgba(168, 85, 247, 0.28);
+
+      --pink: #ec4899;
+      --pink-bg: rgba(236, 72, 153, 0.12);
+      --pink-border: rgba(236, 72, 153, 0.28);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+
+    /* Ambient Texture */
+    body {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-attachment: fixed;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-base);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-full);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .card-interactive:hover {
+      border-color: var(--border-muted);
+      background: var(--bg-surface-elevated);
+    }
+
+    /* Top Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(17, 17, 21, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .bot-avatar {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.15));
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+    .status-dot-ping {
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--emerald);
+      border: 2px solid var(--bg-base);
+    }
+    .bot-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .bot-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bot-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-status-online {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+    .badge-status-connecting {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+    .badge-status-offline {
+      background: var(--rose-bg);
+      color: var(--rose);
+      border: 1px solid var(--rose-border);
+    }
+    .badge-tag {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .header-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+    .header-sub-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .code-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--bg-well);
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    /* Header Actions */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-muted);
+      color: #fff;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-primary {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #4f46e5;
+      border-color: #4f46e5;
+    }
+    .btn-danger {
+      background: var(--rose-bg);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.2);
+    }
+    .btn-icon {
+      padding: 7px 9px;
+    }
+    .select-dropdown {
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      outline: none;
+    }
+    .select-dropdown:hover {
+      border-color: var(--border-muted);
+    }
+
+    /* Tabs Navigation */
+    .tabs-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 8px;
+      margin-bottom: 24px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tabs-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface-elevated);
+    }
+    .tab-btn.active {
+      color: #fff;
+      background: var(--bg-surface-elevated);
+      border-color: var(--border-muted);
+      font-weight: 600;
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+    .tab-btn .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: var(--bg-well);
+      color: var(--text-muted);
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-subtle);
+    }
+    .tab-btn.active .tab-badge {
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      border-color: var(--indigo-border);
+    }
+
+    /* Tab Content Panes */
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grid Layouts */
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-5, .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* KPI Stat Cards */
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 124px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      transition: all 0.15s ease;
+    }
+    .stat-card:hover {
+      border-color: var(--border-muted);
+      background: var(--bg-surface-elevated);
+    }
+    .stat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stat-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-val-group {
+      margin: 8px 0 6px;
+    }
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .stat-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .stat-sparkline {
+      width: 100%;
+      height: 26px;
+      overflow: visible;
+    }
+
+    /* RAM Gauge & Hardware Specs */
+    .gauge-container {
+      margin: 12px 0 16px;
+    }
+    .gauge-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-well);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border-subtle);
+      padding: 1px;
+    }
+    .gauge-bar-heap {
+      background: var(--cyan);
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 0.4s ease;
+    }
+    .gauge-bar-rss {
+      background: var(--indigo);
+      height: 100%;
+      border-radius: var(--radius-full);
+      margin-left: 2px;
+      transition: width 0.4s ease;
+    }
+    .gauge-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      margin-top: 10px;
+    }
+    .spec-table tr {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .spec-table tr:last-child {
+      border-bottom: none;
+    }
+    .spec-table td {
+      padding: 7px 0;
+    }
+    .spec-label {
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .spec-val {
+      text-align: right;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* Terminal Window (Tabs 2) */
+    .terminal-window {
+      background: var(--bg-well);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      font-family: var(--font-mono);
+      display: flex;
+      flex-direction: column;
+    }
+    .terminal-titlebar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .window-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .w-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .w-dot-red { background: #ef4444; }
+    .w-dot-yellow { background: #f59e0b; }
+    .w-dot-green { background: #10b981; }
+
+    .terminal-content {
+      height: 520px;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .log-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      transition: background 0.1s ease;
+      word-break: break-all;
+    }
+    .log-line:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .log-time {
+      color: var(--text-dim);
+      font-size: 11px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .log-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .log-msg {
+      flex: 1;
+      color: #e4e4e7;
+    }
+    .log-copy-btn {
+      opacity: 0;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      transition: opacity 0.15s, color 0.15s;
+    }
+    .log-line:hover .log-copy-btn {
+      opacity: 1;
+    }
+    .log-copy-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Log Filter Pills */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-elevated);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover {
+      background: var(--bg-surface-hover);
+      color: #fff;
+    }
+    .pill-btn.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px 6px 30px;
+      color: #fff;
+      font-size: 12px;
+      font-family: var(--font-sans);
+      outline: none;
+      width: 220px;
+      transition: border-color 0.15s;
+    }
+    .search-input:focus {
+      border-color: var(--indigo);
+    }
+
+    /* Command Catalog Grid */
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .cmd-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+    .cmd-card:hover {
+      background: var(--bg-surface-elevated);
+      border-color: var(--border-muted);
+    }
+    .cmd-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cmd-trigger {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .cmd-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    .cmd-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-top: 4px;
+    }
+    .cmd-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Diagnostics Playground */
+    .playground-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 640px) {
+      .playground-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .input-field {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input-field:focus {
+      border-color: var(--indigo);
+    }
+    .preset-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0 12px;
+    }
+    .preset-chip {
+      background: var(--bg-well);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      padding: 3px 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-chip:hover {
+      background: var(--bg-surface-hover);
+      color: #fff;
+    }
+    .result-box {
+      background: var(--bg-well);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-top: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: none;
+    }
+    .result-box.active {
+      display: block;
+    }
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* Toast Notification System */
+    #toastContainer {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 360px;
+      width: 100%;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-muted);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12px;
+      animation: slideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-icon {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .toast-content {
+      flex: 1;
+    }
+    .toast-title {
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+    .toast-msg {
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Floating Jump Button for Terminal */
+    .jump-scroll-btn {
+      position: absolute;
+      bottom: 16px;
+      right: 20px;
+      background: var(--indigo);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 7px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+      z-index: 10;
+      animation: bounce 1.5s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    /* Utility Helpers */
+    .flex-between { display: flex; align-items: center; justify-content: space-between; }
+    .flex-center { display: flex; align-items: center; justify-content: center; }
+    .gap-2 { gap: 8px; }
+    .mt-4 { margin-top: 16px; }
+    .text-muted { color: var(--text-muted); }
+    .text-emerald { color: var(--emerald); }
+    .text-indigo { color: var(--indigo); }
+    .text-cyan { color: var(--cyan); }
+    .text-amber { color: var(--amber); }
+    .text-rose { color: var(--rose); }
+    .footer {
+      text-align: center;
+      padding: 24px 0 12px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
+
+  <div class="container">
+
+    <!-- ==================== HEADER BAR ==================== -->
+    <header class="header">
+      <div class="header-left">
+        <!-- Bot Avatar & Ping -->
+        <div class="bot-avatar">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <div id="headerStatusDot" class="status-dot-ping"></div>
+        </div>
+
+        <!-- Bot Identity -->
+        <div class="bot-meta">
+          <div class="bot-title-row">
+            <h1 class="bot-name" id="headerBotName">NexusBot</h1>
+            <span class="badge badge-tag">Baileys WA</span>
+            <span id="headerStatusBadge" class="badge badge-status-online">CONNECTING</span>
+          </div>
+          <div class="header-sub-row">
+            <span class="header-sub-item">
+              <span class="text-muted">Nomor:</span>
+              <span id="headerBotNumber" class="code-chip">-</span>
+              <button class="btn btn-icon" onclick="copyBotNumber()" title="Salin nomor WhatsApp">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              </button>
+            </span>
+            <span class="header-sub-item">
+              <span class="text-muted">Prefix:</span>
+              <span id="headerPrefix" class="code-chip">.</span>
+            </span>
+            <span class="header-sub-item">
+              <span class="text-muted">Uptime:</span>
+              <span id="headerLiveUptime" class="code-chip">0j 0m 0s</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header Controls -->
+      <div class="header-actions">
+        <!-- Polling Interval -->
+        <select id="refreshIntervalSelect" onchange="changeRefreshInterval(this.value)" class="select-dropdown" title="Interval Auto Refresh">
+          <option value="2500" selected>Auto 2.5s</option>
+          <option value="5000">Auto 5s</option>
+          <option value="10000">Auto 10s</option>
+          <option value="0">Pause Auto</option>
+        </select>
+
+        <!-- Refresh Button -->
+        <button onclick="manualRefresh()" id="refreshBtn" class="btn" title="Refresh Telemetri (Shortcut: R)">
+          <svg id="refreshIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"></path></svg>
+          <span>Refresh</span>
+        </button>
+
+        <!-- Purge Cache -->
+        <button onclick="clearCacheAction()" id="clearCacheBtn" class="btn" title="Purge Group & Retry Cache">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          <span>Purge Cache</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button onclick="toggleAudio()" id="soundToggleBtn" class="btn btn-icon" title="Toggle Audio Chime Notifikasi">
+          <svg id="soundIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== TABS BAR ==================== -->
+    <nav class="tabs-nav" id="mainTabs">
+      <button onclick="switchTab('overview')" id="tabBtn-overview" class="tab-btn active">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <span>Overview</span>
+      </button>
+
+      <button onclick="switchTab('logs')" id="tabBtn-logs" class="tab-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        <span>Terminal Logs</span>
+        <span id="tabLogBadge" class="tab-badge">0</span>
+      </button>
+
+      <button onclick="switchTab('antiban')" id="tabBtn-antiban" class="tab-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        <span>Anti-Ban Engine</span>
+      </button>
+
+      <button onclick="switchTab('commands')" id="tabBtn-commands" class="tab-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        <span>Commands</span>
+      </button>
+
+      <button onclick="switchTab('playground')" id="tabBtn-playground" class="tab-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path><line x1="8.5" y1="2" x2="15.5" y2="2"></line><line x1="7" y1="16" x2="17" y2="16"></line></svg>
+        <span>Interactive Tester</span>
+      </button>
+    </nav>
+
+    <!-- ==========================================================================
+         TAB 1: OVERVIEW
+         ========================================================================== -->
+    <main id="tab-overview" class="tab-pane active">
+      
+      <!-- 5 Metric Velocity KPI Cards with Sparklines -->
+      <section class="grid-5">
+        
+        <!-- Total Messages -->
+        <div class="stat-card">
+          <div class="stat-header">
+            <span>Total Pesan</span>
+            <div class="stat-icon" style="background: rgba(59, 130, 246, 0.12); color: #3b82f6;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            </div>
+          </div>
+          <div class="stat-val-group">
+            <div class="stat-num tabular-nums" id="metricMessages">0</div>
+            <div class="stat-desc">Pesan masuk diproses</div>
+          </div>
+          <svg id="sparkline-messages" class="stat-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none"></svg>
+        </div>
+
+        <!-- Commands Executed -->
+        <div class="stat-card">
+          <div class="stat-header">
+            <span>Commands (CMD)</span>
+            <div class="stat-icon" style="background: var(--indigo-bg); color: var(--indigo);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+            </div>
+          </div>
+          <div class="stat-val-group">
+            <div class="stat-num tabular-nums" id="metricCommands">0</div>
+            <div class="stat-desc">Perintah prefix berhasil</div>
+          </div>
+          <svg id="sparkline-commands" class="stat-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none"></svg>
+        </div>
+
+        <!-- Stickers Generated -->
+        <div class="stat-card">
+          <div class="stat-header">
+            <span>Stiker Dibuat</span>
+            <div class="stat-icon" style="background: var(--pink-bg); color: var(--pink);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            </div>
+          </div>
+          <div class="stat-val-group">
+            <div class="stat-num tabular-nums" id="metricStickers">0</div>
+            <div class="stat-desc">Watermark by Dapa</div>
+          </div>
+          <svg id="sparkline-stickers" class="stat-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none"></svg>
+        </div>
+
+        <!-- Menfess Sent -->
+        <div class="stat-card">
+          <div class="stat-header">
+            <span>Menfess Anonim</span>
+            <div class="stat-icon" style="background: var(--purple-bg); color: var(--purple);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </div>
+          </div>
+          <div class="stat-val-group">
+            <div class="stat-num tabular-nums" id="metricMenfess">0</div>
+            <div class="stat-desc">Pesan rahasia terkirim</div>
+          </div>
+          <svg id="sparkline-menfess" class="stat-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none"></svg>
+        </div>
+
+        <!-- AI & NLP Chats -->
+        <div class="stat-card">
+          <div class="stat-header">
+            <span>AI & NLP Chat</span>
+            <div class="stat-icon" style="background: var(--emerald-bg); color: var(--emerald);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </div>
+          </div>
+          <div class="stat-val-group">
+            <div class="stat-num tabular-nums" id="metricNLP">0</div>
+            <div class="stat-desc">Sapaan otomatis & AI chat</div>
+          </div>
+          <svg id="sparkline-nlp" class="stat-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none"></svg>
+        </div>
+
+      </section>
+
+      <!-- System Health, RAM & Activity Section -->
+      <section class="grid-3">
+
+        <!-- RAM & Memory Breakdown -->
+        <div class="card">
+          <div class="flex-between">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+              <h2 style="font-size:14px; font-weight:600; color:#fff;">Memory & Node Runtime</h2>
+            </div>
+            <span id="ramUsageBadge" class="code-chip" style="color:var(--cyan);">0 MB RSS</span>
+          </div>
+
+          <!-- Proportional Visual Bar -->
+          <div class="gauge-container">
+            <div class="flex-between" style="font-size:11px; font-family:var(--font-mono); color:var(--text-secondary); margin-bottom:5px;">
+              <span>Heap Used: <b id="heapUsedText" style="color:var(--cyan);">0 MB</b></span>
+              <span>RSS: <b id="rssText" style="color:var(--indigo);">0 MB</b></span>
+            </div>
+            <div class="gauge-track">
+              <div id="ramBarHeap" class="gauge-bar-heap" style="width: 15%;"></div>
+              <div id="ramBarRss" class="gauge-bar-rss" style="width: 30%;"></div>
+            </div>
+            <div class="gauge-legend">
+              <span class="legend-item"><span class="dot" style="background:var(--cyan);"></span> Heap</span>
+              <span class="legend-item"><span class="dot" style="background:var(--indigo);"></span> RSS Resident</span>
+              <span id="systemTotalRamText">Sys Total: -</span>
+            </div>
+          </div>
+
+          <!-- Specs Table -->
+          <table class="spec-table">
+            <tr>
+              <td class="spec-label">OS Platform</td>
+              <td class="spec-val" id="sysPlatformVer">Linux</td>
+            </tr>
+            <tr>
+              <td class="spec-label">Node.js Version</td>
+              <td class="spec-val" id="sysNodeVer">v...</td>
+            </tr>
+            <tr>
+              <td class="spec-label">CPU Cores</td>
+              <td class="spec-val" id="sysCpuCount">- Core</td>
+            </tr>
+            <tr>
+              <td class="spec-label">Process PID</td>
+              <td class="spec-val" id="sysPid">-</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Anti-Ban Quick Status -->
+        <div class="card">
+          <div class="flex-between">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <h2 style="font-size:14px; font-weight:600; color:#fff;">Anti-Ban Safeguards</h2>
+            </div>
+            <span class="badge badge-status-online">PROTECTED</span>
+          </div>
+
+          <div style="margin: 14px 0; display:flex; flex-direction:column; gap:8px;">
+            <div class="flex-between" style="background:var(--bg-well); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); font-size:12px;">
+              <span class="text-muted">Human Typing Jitter</span>
+              <span style="font-family:var(--font-mono); color:var(--emerald);">1.2s &ndash; 3.0s</span>
+            </div>
+            <div class="flex-between" style="background:var(--bg-well); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); font-size:12px;">
+              <span class="text-muted">User Rate Limiter</span>
+              <span id="antiBanCooldownText" style="font-family:var(--font-mono); color:var(--amber);">3.5s Cooldown</span>
+            </div>
+            <div class="flex-between" style="background:var(--bg-well); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); font-size:12px;">
+              <span class="text-muted">Group Metadata Cache</span>
+              <span id="groupCacheCountText" style="font-family:var(--font-mono); color:var(--purple);">300s (0 keys)</span>
+            </div>
+            <div class="flex-between" style="background:var(--bg-well); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); font-size:12px;">
+              <span class="text-muted">Browser Emulation</span>
+              <span style="font-family:var(--font-mono); color:var(--cyan);">Ubuntu Chrome</span>
+            </div>
+          </div>
+
+          <button onclick="switchTab('antiban')" class="btn" style="width:100%; justify-content:center;">
+            <span>Lihat Arsitektur Lengkap &rarr;</span>
+          </button>
+        </div>
+
+        <!-- Live Activity Mini Feed -->
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="flex-between" style="margin-bottom:12px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                <h2 style="font-size:14px; font-weight:600; color:#fff;">Live Activity Stream</h2>
+              </div>
+              <button onclick="switchTab('logs')" class="btn" style="padding:4px 8px; font-size:11px;">Terminal &rarr;</button>
+            </div>
+
+            <div id="miniLogContainer" style="display:flex; flex-direction:column; gap:6px;">
+              <div style="color:var(--text-muted); text-align:center; padding:16px 0; font-size:12px;">Menunggu aktivitas pesan...</div>
+            </div>
+          </div>
+
+          <div class="flex-between" style="border-top:1px solid var(--border-subtle); padding-top:10px; margin-top:12px; font-size:11px; color:var(--text-muted);">
+            <span style="display:flex; align-items:center; gap:6px;">
+              <span class="dot" style="background:var(--emerald);"></span> Streaming Aktif
+            </span>
+            <button onclick="simulateActivityAction()" class="btn" style="padding:4px 8px; font-size:11px;">Simulasi Event</button>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- ==========================================================================
+         TAB 2: TERMINAL LOGS
+         ========================================================================== -->
+    <main id="tab-logs" class="tab-pane">
+      
+      <div class="card" style="padding:16px;">
+        
+        <!-- Controls & Filter Bar -->
+        <div class="filter-bar">
+          
+          <!-- Category Filter Pills -->
+          <div class="filter-pills" id="logFilterPills">
+            <button onclick="setLogCategory('ALL')" class="pill-btn active" data-cat="ALL">ALL (<span id="catCountAll">0</span>)</button>
+            <button onclick="setLogCategory('CMD')" class="pill-btn" data-cat="CMD">CMD (<span id="catCountCMD">0</span>)</button>
+            <button onclick="setLogCategory('MENFESS')" class="pill-btn" data-cat="MENFESS">MENFESS (<span id="catCountMENFESS">0</span>)</button>
+            <button onclick="setLogCategory('STICKER')" class="pill-btn" data-cat="STICKER">STICKER (<span id="catCountSTICKER">0</span>)</button>
+            <button onclick="setLogCategory('NLP')" class="pill-btn" data-cat="NLP">NLP (<span id="catCountNLP">0</span>)</button>
+            <button onclick="setLogCategory('ANTI-BAN')" class="pill-btn" data-cat="ANTI-BAN">ANTI-BAN (<span id="catCountANTIBAN">0</span>)</button>
+            <button onclick="setLogCategory('SYSTEM')" class="pill-btn" data-cat="SYSTEM">SYSTEM (<span id="catCountSYSTEM">0</span>)</button>
+          </div>
+
+          <!-- Search & Actions -->
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="search-input-wrap">
+              <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="logSearchInput" oninput="filterLogs()" placeholder="Cari isi log (Shortcut: /)..." class="search-input">
+            </div>
+
+            <!-- Auto-scroll lock toggle -->
+            <button onclick="toggleLogAutoScroll()" id="autoScrollBtn" class="btn" title="Toggle Auto-Scroll">
+              <svg id="autoScrollIcon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              <span id="autoScrollText">Auto-scroll ON</span>
+            </button>
+
+            <!-- Export Logs -->
+            <button onclick="exportLogsAction()" class="btn" title="Export Log ke file JSON">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <span>Export</span>
+            </button>
+
+            <!-- Clear Logs -->
+            <button onclick="clearLogsAction()" class="btn btn-danger" title="Bersihkan riwayat log">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Terminal Window Component -->
+        <div class="terminal-window" style="position:relative;">
+          <div class="terminal-titlebar">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="window-dots">
+                <span class="w-dot w-dot-red"></span>
+                <span class="w-dot w-dot-yellow"></span>
+                <span class="w-dot w-dot-green"></span>
+              </div>
+              <span style="color:#d4d4d8;">nexusbot@baileys-audit:~$ tail -f activity.log</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span id="filteredLogCounter">Menampilkan 0 log</span>
+              <button onclick="copyAllFilteredLogs()" class="btn" style="padding:2px 8px; font-size:10px;">Salin Semua</button>
+            </div>
+          </div>
+
+          <!-- Log Content Area -->
+          <div id="fullLogContainer" class="terminal-content">
+            <div style="color:var(--text-muted); text-align:center; padding:30px 0;">Menghubungkan ke live stream log...</div>
+          </div>
+
+          <!-- Floating Jump to Bottom Button -->
+          <button id="resumeScrollBtn" onclick="resumeAutoScroll()" class="jump-scroll-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+            <span>Log baru &bull; Loncat ke bawah</span>
+          </button>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- ==========================================================================
+         TAB 3: ANTI-BAN ENGINE
+         ========================================================================== -->
+    <main id="tab-antiban" class="tab-pane">
+      
+      <!-- Top Overview Card -->
+      <div class="card" style="margin-bottom:20px; background:linear-gradient(135deg, rgba(16, 185, 129, 0.08), var(--bg-surface));">
+        <div class="flex-between" style="flex-wrap:wrap; gap:14px;">
+          <div style="display:flex; align-items:flex-start; gap:14px;">
+            <div style="width:42px; height:42px; border-radius:var(--radius-md); background:var(--emerald-bg); border:1px solid var(--emerald-border); display:flex; align-items:center; justify-content:center; color:var(--emerald); flex-shrink:0;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </div>
+            <div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <h2 style="font-size:16px; font-weight:700; color:#fff;">Arsitektur Perlindungan WhatsApp Anti-Ban</h2>
+                <span class="badge badge-status-online">SISTEM AKTIF</span>
+              </div>
+              <p style="font-size:12px; color:var(--text-secondary); margin-top:4px; max-width:760px; line-height:1.5;">
+                NexusBot menerapkan pengamanan multi-lapis untuk meminimalisir pola bot yang mudah dideteksi oleh server deteksi anomali WhatsApp. Menggabungkan simulasi pengetikan manusiawi, rate limiting per-nomor, cache metadata grup, dan identitas browser resmi.
+              </p>
+            </div>
+          </div>
+
+          <div style="text-align:right;">
+            <button onclick="clearCacheAction()" class="btn btn-primary">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              <span>Bersihkan Memory Cache</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Core Anti-Ban Pillars Grid -->
+      <section class="grid-3">
+
+        <!-- Pillar 1: Human Typing Simulation -->
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <div style="width:32px; height:32px; border-radius:var(--radius-sm); background:var(--cyan-bg); color:var(--cyan); display:flex; align-items:center; justify-content:center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><line x1="6" y1="8" x2="6.01" y2="8"></line><line x1="10" y1="8" x2="10.01" y2="8"></line><line x1="14" y1="8" x2="14.01" y2="8"></line><line x1="18" y1="8" x2="18.01" y2="8"></line><line x1="8" y1="12" x2="8.01" y2="12"></line><line x1="12" y1="12" x2="12.01" y2="12"></line><line x1="16" y1="12" x2="16.01" y2="12"></line></svg>
+            </div>
+            <div>
+              <h3 style="font-size:14px; font-weight:600; color:#fff;">Simulasi Pengetikan Manusia</h3>
+              <span style="font-size:11px; color:var(--emerald);">Status: Aktif</span>
+            </div>
+          </div>
+          <p style="font-size:12px; color:var(--text-secondary); line-height:1.5; margin-bottom:12px;">
+            Mengirimkan status presence <code>composing</code> (sedang mengetik) dengan jeda jitter acak sebelum pesan terkirim. Menghilangkan pola respon 0ms yang khas dideteksi sebagai automated scraper.
+          </p>
+          <table class="spec-table">
+            <tr>
+              <td class="spec-label">Min Delay</td>
+              <td class="spec-val">1,200 ms</td>
+            </tr>
+            <tr>
+              <td class="spec-label">Max Delay</td>
+              <td class="spec-val">3,000 ms</td>
+            </tr>
+            <tr>
+              <td class="spec-label">Presence Cycle</td>
+              <td class="spec-val" style="color:var(--emerald);">composing &rarr; paused</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Pillar 2: User Rate Limiter -->
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <div style="width:32px; height:32px; border-radius:var(--radius-sm); background:var(--amber-bg); color:var(--amber); display:flex; align-items:center; justify-content:center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <div>
+              <h3 style="font-size:14px; font-weight:600; color:#fff;">Anti-Spam Rate Limiter</h3>
+              <span style="font-size:11px; color:var(--amber);">Status: Proteksi Aktif</span>
+            </div>
+          </div>
+          <p style="font-size:12px; color:var(--text-secondary); line-height:1.5; margin-bottom:12px;">
+            Membatasi frekuensi eksekusi command per nomor WhatsApp. Menghindari serangan flood command beruntun dari pengguna atau bot kompetitor yang dapat memicu ban provider.
+          </p>
+          <table class="spec-table">
+            <tr>
+              <td class="spec-label">Per-User Cooldown</td>
+              <td class="spec-val" style="color:var(--amber);">3,500 ms</td>
+            </tr>
+            <tr>
+              <td class="spec-label">Menfess Cooldown</td>
+              <td class="spec-val" style="color:var(--amber);">120,000 ms (2m)</td>
+            </tr>
+            <tr>
+              <td class="spec-label">Memory GC</td>
+              <td class="spec-val" style="color:var(--emerald);">Tiap 10 Menit</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Pillar 3: Group Metadata Cache -->
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <div style="width:32px; height:32px; border-radius:var(--radius-sm); background:var(--purple-bg); color:var(--purple); display:flex; align-items:center; justify-content:center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+            </div>
+            <div>
+              <h3 style="font-size:14px; font-weight:600; color:#fff;">Group Metadata Cache</h3>
+              <span style="font-size:11px; color:var(--purple);">NodeCache In-Memory</span>
+            </div>
+          </div>
+          <p style="font-size:12px; color:var(--text-secondary); line-height:1.5; margin-bottom:12px;">
+            Menyimpan daftar member dan admin grup dalam memori lokal sementara (TTL 5 menit). Mencegah bot mengirim query socket berulang ke server WA setiap ada pesan masuk di grup.
+          </p>
+          <table class="spec-table">
+            <tr>
+              <td class="spec-label">Cache TTL</td>
+              <td class="spec-val">300 Detik (5 min)</td>
+            </tr>
+            <tr>
+              <td class="spec-label">Cached Group Keys</td>
+              <td class="spec-val" id="antiBanGroupKeys">0 Keys</td>
+            </tr>
+            <tr>
+              <td class="spec-label">Msg Retry Cache</td>
+              <td class="spec-val" id="antiBanRetryKeys">0 Keys</td>
+            </tr>
+          </table>
+        </div>
+
+      </section>
+
+      <!-- Socket Stealth Parameters Detail -->
+      <div class="card">
+        <h3 style="font-size:14px; font-weight:600; color:#fff; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <span>Konfigurasi Stealth Baileys Socket</span>
+        </h3>
+        <table class="spec-table">
+          <tr>
+            <td class="spec-label">markOnlineOnConnect</td>
+            <td class="spec-val" style="color:var(--emerald);">false (Siluman &ndash; tidak memaksakan online 24/7 tanpa henti)</td>
+          </tr>
+          <tr>
+            <td class="spec-label">syncFullHistory</td>
+            <td class="spec-val" style="color:var(--emerald);">false (Menonaktifkan tarikan riwayat masif saat startup)</td>
+          </tr>
+          <tr>
+            <td class="spec-label">browser Fingerprint</td>
+            <td class="spec-val">Browsers.ubuntu('Chrome') (Mengemulasi sesi WA Web resmi)</td>
+          </tr>
+          <tr>
+            <td class="spec-label">Signal Key Store</td>
+            <td class="spec-val">makeCacheableSignalKeyStore (Mencegah desinkronisasi kunci sesi)</td>
+          </tr>
+          <tr>
+            <td class="spec-label">Reconnect Backoff</td>
+            <td class="spec-val">Jeda eksponensial 5,000ms &ndash; 30,000ms</td>
+          </tr>
+        </table>
+      </div>
+
+    </main>
+
+    <!-- ==========================================================================
+         TAB 4: COMMAND DIRECTORY
+         ========================================================================== -->
+    <main id="tab-commands" class="tab-pane">
+      
+      <!-- Top Filters -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="flex-between" style="flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:15px; font-weight:700; color:#fff;">Katalog Fitur & Perintah WhatsApp</h2>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Daftar perintah yang siap digunakan langsung di WhatsApp</p>
+          </div>
+
+          <!-- Search Input -->
+          <div class="search-input-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="cmdSearchInput" oninput="filterCommands()" placeholder="Cari perintah (.ai, stiker)..." class="search-input" style="width:260px;">
+          </div>
+        </div>
+
+        <!-- Category Pills -->
+        <div class="filter-pills" id="cmdCategoryPills">
+          <button onclick="setCmdCategory('all')" class="pill-btn active" data-cat="all">Semua Fitur</button>
+          <button onclick="setCmdCategory('ai')" class="pill-btn" data-cat="ai">AI & Assistant</button>
+          <button onclick="setCmdCategory('media')" class="pill-btn" data-cat="media">Stiker & Media</button>
+          <button onclick="setCmdCategory('menfess')" class="pill-btn" data-cat="menfess">Menfess Anonim</button>
+          <button onclick="setCmdCategory('tools')" class="pill-btn" data-cat="tools">Tools & Utilitas</button>
+          <button onclick="setCmdCategory('fun')" class="pill-btn" data-cat="fun">Games & Fun</button>
+          <button onclick="setCmdCategory('group')" class="pill-btn" data-cat="group">Group & Admin</button>
+        </div>
+      </div>
+
+      <!-- Commands Grid -->
+      <div class="cmd-grid" id="commandsGridContainer">
+        <!-- Rendered by JavaScript -->
+      </div>
+
+    </main>
+
+    <!-- ==========================================================================
+         TAB 5: INTERACTIVE TESTER (PLAYGROUND)
+         ========================================================================== -->
+    <main id="tab-playground" class="tab-pane">
+      
+      <div class="playground-grid">
+
+        <!-- Tool 1: NLP & Intent Detector -->
+        <div class="card">
+          <div class="flex-between" style="border-bottom:1px solid var(--border-subtle); padding-bottom:12px; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              <h2 style="font-size:14px; font-weight:600; color:#fff;">NLP Intent Engine Diagnostic</h2>
+            </div>
+            <span class="code-chip" style="color:var(--emerald);">POST /test-nlp</span>
+          </div>
+
+          <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
+            Uji klasifikasi intent sapaan dan deteksi pesan percakapan bebas tanpa prefix secara real-time:
+          </p>
+
+          <input type="text" id="playgroundNlpInput" value="halo bot, siapa kamu?" class="input-field" placeholder="Ketik pesan pengguna di sini..." onkeydown="if(event.key==='Enter') runNlpTest();">
+
+          <!-- Preset Prompts -->
+          <div class="preset-chips">
+            <span style="font-size:11px; color:var(--text-muted); align-self:center;">Contoh:</span>
+            <button onclick="setNlpPreset('halo bot')" class="preset-chip">&quot;halo bot&quot;</button>
+            <button onclick="setNlpPreset('siapa pemilikmu?')" class="preset-chip">&quot;siapa owner&quot;</button>
+            <button onclick="setNlpPreset('bikin stiker dong')" class="preset-chip">&quot;bikin stiker&quot;</button>
+            <button onclick="setNlpPreset('gempa terkini dimana?')" class="preset-chip">&quot;info gempa&quot;</button>
+          </div>
+
+          <button onclick="runNlpTest()" id="runNlpBtn" class="btn btn-primary" style="width:100%;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            <span>Analisis & Eksekusi NLP</span>
+          </button>
+
+          <!-- Result Area -->
+          <div id="nlpResultBox" class="result-box">
+            <div class="result-header">
+              <span class="text-muted">Tipe Intent: <b id="nlpIntentBadge" class="code-chip" style="color:var(--emerald);">-</b></span>
+              <span class="text-muted">Latensi: <b id="nlpLatencyText" style="color:var(--cyan);">0 ms</b></span>
+            </div>
+            <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">Respon Bot:</div>
+            <div id="nlpResponseContent" style="background:var(--bg-surface); padding:8px 10px; border-radius:6px; color:#fff; line-height:1.5;">
+              -
+            </div>
+          </div>
+        </div>
+
+        <!-- Tool 2: External Live APIs Diagnostic -->
+        <div class="card">
+          <div class="flex-between" style="border-bottom:1px solid var(--border-subtle); padding-bottom:12px; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+              <h2 style="font-size:14px; font-weight:600; color:#fff;">Live APIs & Fitur Sandbox</h2>
+            </div>
+            <span class="code-chip" style="color:var(--cyan);">POST /test-feature</span>
+          </div>
+
+          <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
+            Uji integrasi API eksternal secara langsung tanpa membuka aplikasi WhatsApp:
+          </p>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+            <button onclick="runFeatureTest('gempa')" class="btn" style="justify-content:flex-start; padding:10px;">
+              <div style="text-align:left;">
+                <div style="color:var(--rose); font-weight:700;">BMKG Gempa</div>
+                <div style="font-size:10px; color:var(--text-muted);">Data seismik real-time</div>
+              </div>
+            </button>
+
+            <button onclick="runFeatureTest('cuaca', 'Jakarta')" class="btn" style="justify-content:flex-start; padding:10px;">
+              <div style="text-align:left;">
+                <div style="color:var(--cyan); font-weight:700;">Prakiraan Cuaca</div>
+                <div style="font-size:10px; color:var(--text-muted);">wttr.in Jakarta</div>
+              </div>
+            </button>
+
+            <button onclick="runFeatureTest('calc', '125 * 8 + (340 / 5)')" class="btn" style="justify-content:flex-start; padding:10px;">
+              <div style="text-align:left;">
+                <div style="color:var(--indigo); font-weight:700;">Kalkulator Math</div>
+                <div style="font-size:10px; color:var(--text-muted);">Evaluasi rumus aritmatika</div>
+              </div>
+            </button>
+
+            <button onclick="runFeatureTest('quote')" class="btn" style="justify-content:flex-start; padding:10px;">
+              <div style="text-align:left;">
+                <div style="color:var(--amber); font-weight:700;">Quote Motivasi</div>
+                <div style="font-size:10px; color:var(--text-muted);">Random generator</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Feature Result Area -->
+          <div id="featureResultBox" class="result-box">
+            <div class="result-header">
+              <span class="text-muted">Fitur: <b id="featureNameText" class="code-chip" style="color:#fff;">-</b></span>
+              <span class="text-muted">Latensi: <b id="featureLatencyText" style="color:var(--cyan);">0 ms</b></span>
+            </div>
+            <div id="featureResponseContent" style="background:var(--bg-surface); padding:8px 10px; border-radius:6px; color:#fff; line-height:1.5; white-space:pre-wrap;">
+              -
+            </div>
+            <div id="featureImageContainer" style="margin-top:10px; text-align:center; display:none;">
+              <img id="featureResultImage" src="" alt="Shakemap BMKG" style="max-height:200px; border-radius:8px; border:1px solid var(--border-subtle); max-width:100%;">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+      <p>&copy; 2026 NexusBot &bull; Engineered by Dapa &bull; Baileys WhatsApp Engine</p>
+      <p style="margin-top:4px; color:var(--text-dim);">Anti-Ban Behavioral Protection &bull; Zero External CDN Dependency &bull; Termux Optimized</p>
+    </footer>
+
+  </div>
+
+  <!-- ==========================================================================
+       CLIENT-SIDE JAVASCRIPT APPLICATION CORE
+       ========================================================================== -->
+  <script>
+    // State Aplikasi
+    const state = {
+      botName: 'NexusBot',
+      botNumber: '-',
+      prefix: '.',
+      status: 'CONNECTING',
+      uptimeSec: 0,
+      refreshIntervalMs: 2500,
+      refreshTimerId: null,
+      autoScrollLogs: true,
+      activeTab: 'overview',
+      selectedLogCategory: 'ALL',
+      logSearchQuery: '',
+      soundEnabled: false,
+      allLogs: []
+    };
+
+    // Synthesized Web Audio API Chime (100% offline, zero audio asset files)
+    let audioCtx = null;
+    function playChime() {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, audioCtx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    function toggleAudio() {
+      state.soundEnabled = !state.soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      if (state.soundEnabled) {
+        btn.style.color = 'var(--emerald)';
+        btn.title = 'Audio Chime Aktif (Klik untuk Mute)';
+        showToast('info', 'Audio Chime Aktif', 'Bunyi notifikasi singkat akan berbunyi saat ada log baru.');
+        playChime();
+      } else {
+        btn.style.color = 'var(--text-primary)';
+        btn.title = 'Audio Chime Dimatikan';
+        showToast('info', 'Audio Chime Mute', 'Bunyi notifikasi dinonaktifkan.');
+      }
+    }
+
+    // Modern Floating Toasts
+    function showToast(type, title, message, duration = 3200) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+
+      let iconColor = 'var(--indigo)';
+      let iconSvg = '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>';
+
+      if (type === 'success') {
+        iconColor = 'var(--emerald)';
+        iconSvg = '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>';
+      } else if (type === 'error') {
+        iconColor = 'var(--rose)';
+        iconSvg = '<circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line>';
+      } else if (type === 'warning') {
+        iconColor = 'var(--amber)';
+        iconSvg = '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>';
+      }
+
+      toast.innerHTML = `
+        <div class="toast-icon" style="color:${iconColor}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${iconSvg}</svg>
+        </div>
+        <div class="toast-content">
+          <div class="toast-title">${escapeHtml(title)}</div>
+          <div class="toast-msg">${escapeHtml(message)}</div>
+        </div>
+      `;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.25s, transform 0.25s';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        setTimeout(() => toast.remove(), 250);
+      }, duration);
+    }
+
+    // Tab Switching (Correctly supports all 5 tabs: overview, logs, antiban, commands, playground)
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+
+      // Update panes
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      const activePane = document.getElementById('tab-' + tabId);
+      if (activePane) activePane.classList.add('active');
+
+      // Update buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById('tabBtn-' + tabId);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      // If switching to commands, ensure rendered
+      if (tabId === 'commands') {
+        renderCommands();
+      }
+    }
+
+    // Dynamic SVG Vector Sparkline Generator
+    function renderSparkline(svgId, dataPoints, strokeColor = '#6366f1') {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      if (!dataPoints || dataPoints.length < 2) {
+        svg.innerHTML = '';
+        return;
+      }
+
+      const max = Math.max(...dataPoints, 1);
+      const min = Math.min(...dataPoints, 0);
+      const range = max - min || 1;
+      const width = 100;
+      const height = 24;
+
+      const points = dataPoints.map((val, idx) => {
+        const x = (idx / (dataPoints.length - 1)) * width;
+        const y = height - ((val - min) / range) * (height - 4) - 2;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+
+      const pathData = 'M ' + points.join(' L ');
+      const areaData = `${pathData} L ${width},${height} L 0,${height} Z`;
+      const gradId = 'grad-' + svgId;
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0"/>
+          </linearGradient>
+        </defs>
+        <path d="${areaData}" fill="url(#${gradId})" />
+        <path d="${pathData}" fill="none" stroke="${strokeColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      `;
+    }
+
+    // Fetch and Update Dashboard Data
+    async function updateDashboard(isManual = false) {
+      const refreshBtn = document.getElementById('refreshBtn');
+      const refreshIcon = document.getElementById('refreshIcon');
+      if (isManual && refreshIcon) {
+        refreshIcon.style.transition = 'transform 0.4s ease';
+        refreshIcon.style.transform = 'rotate(360deg)';
+      }
+
+      try {
+        const res = await fetch('/api/status');
+        if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+        const data = await res.json();
+
+        // 1. Bot Metadata & Connection Status
+        state.botName = data.botName || 'NexusBot';
+        state.botNumber = data.botNumber || '-';
+        state.prefix = data.prefix || '.';
+        state.status = data.status || 'CONNECTING';
+        state.uptimeSec = data.uptimeSec || 0;
+
+        document.getElementById('headerBotName').innerText = state.botName;
+        document.getElementById('headerBotNumber').innerText = state.botNumber && state.botNumber !== '-' ? '+' + state.botNumber : 'Belum Terhubung';
+        document.getElementById('headerPrefix').innerText = state.prefix;
+
+        const statusBadge = document.getElementById('headerStatusBadge');
+        const statusDot = document.getElementById('headerStatusDot');
+
+        if (state.status === 'ONLINE') {
+          statusBadge.className = 'badge badge-status-online';
+          statusBadge.innerText = 'ONLINE';
+          statusDot.style.background = 'var(--emerald)';
+        } else if (state.status === 'CONNECTING') {
+          statusBadge.className = 'badge badge-status-connecting';
+          statusBadge.innerText = 'CONNECTING';
+          statusDot.style.background = 'var(--amber)';
+        } else {
+          statusBadge.className = 'badge badge-status-offline';
+          statusBadge.innerText = 'OFFLINE';
+          statusDot.style.background = 'var(--rose)';
+        }
+
+        // 2. Metrics Numbers
+        const m = data.metrics || {};
+        document.getElementById('metricMessages').innerText = (m.totalMessages || 0).toLocaleString();
+        document.getElementById('metricCommands').innerText = (m.totalCommands || 0).toLocaleString();
+        document.getElementById('metricStickers').innerText = (m.totalStickers || 0).toLocaleString();
+        document.getElementById('metricMenfess').innerText = (m.totalMenfess || 0).toLocaleString();
+        document.getElementById('metricNLP').innerText = (m.totalNLP || 0).toLocaleString();
+
+        // 3. Sparklines
+        if (data.metricHistory && data.metricHistory.length > 0) {
+          renderSparkline('sparkline-messages', data.metricHistory.map(x => x.messages), '#3b82f6');
+          renderSparkline('sparkline-commands', data.metricHistory.map(x => x.commands), '#6366f1');
+          renderSparkline('sparkline-stickers', data.metricHistory.map(x => x.stickers), '#ec4899');
+          renderSparkline('sparkline-menfess', data.metricHistory.map(x => x.menfess), '#a855f7');
+          renderSparkline('sparkline-nlp', data.metricHistory.map(x => x.nlp), '#10b981');
+        }
+
+        // 4. Memory Breakdown
+        if (data.memory) {
+          const heapMb = parseFloat(data.memory.heapMb) || 0;
+          const rssMb = parseFloat(data.memory.rssMb) || 0;
+          const sysTotal = data.memory.systemTotalMb ? `${data.memory.systemTotalMb} MB` : '-';
+
+          document.getElementById('heapUsedText').innerText = heapMb + ' MB';
+          document.getElementById('rssText').innerText = rssMb + ' MB';
+          document.getElementById('systemTotalRamText').innerText = 'Sys Total: ' + sysTotal;
+
+          const heapPct = Math.min(Math.round((heapMb / (rssMb || 100)) * 100), 100);
+          document.getElementById('ramBarHeap').style.width = Math.max(heapPct, 8) + '%';
+          document.getElementById('ramBarRss').style.width = Math.min(100 - heapPct, 92) + '%';
+          document.getElementById('ramUsageBadge').innerText = rssMb + ' MB RSS';
+        }
+
+        // 5. System Hardware
+        if (data.system) {
+          document.getElementById('sysNodeVer').innerText = data.system.nodeVersion || '-';
+          document.getElementById('sysPlatformVer').innerText = data.system.platform || '-';
+          document.getElementById('sysCpuCount').innerText = (data.system.cpuCount || 1) + ' Core';
+          document.getElementById('sysPid').innerText = data.system.pid || '-';
+        }
+
+        // 6. Anti-Ban Telemetry
+        if (data.antiBan) {
+          document.getElementById('antiBanCooldownText').innerText = (data.antiBan.cooldownMs / 1000).toFixed(1) + 's Cooldown';
+          const cacheKeys = data.antiBan.cacheKeysCount || 0;
+          document.getElementById('groupCacheCountText').innerText = `300s (${cacheKeys} keys)`;
+          const gKeysElem = document.getElementById('antiBanGroupKeys');
+          if (gKeysElem) gKeysElem.innerText = `${cacheKeys} Keys`;
+          const rKeysElem = document.getElementById('antiBanRetryKeys');
+          if (rKeysElem) rKeysElem.innerText = `${data.antiBan.retryCacheKeysCount || 0} Keys`;
+        }
+
+        // 7. Audit Logs
+        const prevLen = state.allLogs.length;
+        if (data.logs && Array.isArray(data.logs)) {
+          state.allLogs = data.logs;
+          renderLogs();
+          renderMiniLogs();
+
+          if (state.allLogs.length > prevLen && prevLen > 0) {
+            playChime();
+          }
+        }
+
+      } catch (err) {
+        console.error('Update dashboard error:', err);
+      } finally {
+        if (isManual && refreshIcon) {
+          setTimeout(() => {
+            refreshIcon.style.transform = 'none';
+          }, 450);
+        }
+      }
+    }
+
+    // Live Clock Ticker
+    setInterval(() => {
+      state.uptimeSec++;
+      const u = state.uptimeSec;
+      const h = Math.floor(u / 3600);
+      const m = Math.floor((u % 3600) / 60);
+      const s = u % 60;
+      const elem = document.getElementById('headerLiveUptime');
+      if (elem) elem.innerText = `${h}j ${m}m ${s}d`;
+    }, 1000);
+
+    // Manual Refresh
+    function manualRefresh() {
+      updateDashboard(true);
+      showToast('info', 'Data Diperbarui', 'Telemetri berhasil disinkronkan dengan server.');
+    }
+
+    // Auto-refresh Interval Control
+    function changeRefreshInterval(val) {
+      const ms = parseInt(val, 10);
+      state.refreshIntervalMs = ms;
+      if (state.refreshTimerId) clearInterval(state.refreshTimerId);
+
+      if (ms > 0) {
+        state.refreshTimerId = setInterval(() => updateDashboard(false), ms);
+        showToast('info', 'Interval Diubah', `Pembaruan otomatis disetel setiap ${ms / 1000}s.`);
+      } else {
+        showToast('warning', 'Polling Dipause', 'Auto refresh dimatikan. Tekan Refresh manual kapan saja.');
+      }
+    }
+
+    // Purge Cache Action
+    async function clearCacheAction() {
+      const btn = document.getElementById('clearCacheBtn');
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<span>Purging...</span>';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/actions/clear-cache', { method: 'POST' });
+        const d = await res.json();
+        showToast('success', 'Cache Dibersihkan', d.message || 'Metadata group & retry cache berhasil di-flush.');
+        updateDashboard(true);
+      } catch (e) {
+        showToast('error', 'Gagal Purge Cache', e.message);
+      } finally {
+        btn.innerHTML = orig;
+        btn.disabled = false;
+      }
+    }
+
+    // Copy Bot Number
+    function copyBotNumber() {
+      if (!state.botNumber || state.botNumber === '-') {
+        showToast('warning', 'Nomor Kosong', 'Bot belum terhubung ke nomor WhatsApp.');
+        return;
+      }
+      navigator.clipboard.writeText('+' + state.botNumber).then(() => {
+        showToast('success', 'Nomor Disalin', `+${state.botNumber} disalin ke clipboard.`);
+      });
+    }
+
+    // Mini Logs Renderer (Overview tab)
+    function renderMiniLogs() {
+      const container = document.getElementById('miniLogContainer');
+      if (!container) return;
+
+      const items = state.allLogs.slice(0, 5);
+      if (items.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:16px 0; font-size:12px;">Menunggu aktivitas pesan...</div>';
+        return;
+      }
+
+      container.innerHTML = items.map(l => {
+        const badgeColor = getBadgeColor(l.type);
+        return `
+          <div style="background:var(--bg-well); border:1px solid var(--border-subtle); padding:6px 10px; border-radius:var(--radius-sm); display:flex; align-items:center; gap:8px; font-size:11px; font-family:var(--font-mono);">
+            <span style="color:var(--text-dim); flex-shrink:0;">${l.timestamp}</span>
+            <span class="badge" style="background:${badgeColor.bg}; color:${badgeColor.text}; border:1px solid ${badgeColor.border}; padding:1px 5px; font-size:9px;">${l.type}</span>
+            <span style="color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1;">${escapeHtml(l.message)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Terminal Logs Renderer
+    function renderLogs() {
+      const container = document.getElementById('fullLogContainer');
+      if (!container) return;
+
+      // Update counters
+      const counts = { ALL: state.allLogs.length, CMD: 0, MENFESS: 0, STICKER: 0, NLP: 0, 'ANTI-BAN': 0, SYSTEM: 0 };
+      state.allLogs.forEach(l => {
+        const t = l.type.toUpperCase();
+        if (counts[t] !== undefined) counts[t]++;
+      });
+
+      document.getElementById('catCountAll').innerText = counts.ALL;
+      document.getElementById('catCountCMD').innerText = counts.CMD;
+      document.getElementById('catCountMENFESS').innerText = counts.MENFESS;
+      document.getElementById('catCountSTICKER').innerText = counts.STICKER;
+      document.getElementById('catCountNLP').innerText = counts.NLP;
+      document.getElementById('catCountANTIBAN').innerText = counts['ANTI-BAN'];
+      document.getElementById('catCountSYSTEM').innerText = counts.SYSTEM;
+      document.getElementById('tabLogBadge').innerText = counts.ALL;
+
+      // Filter logs
+      const filtered = state.allLogs.filter(l => {
+        const matchCat = (state.selectedLogCategory === 'ALL' || l.type.toUpperCase() === state.selectedLogCategory);
+        const matchSearch = (!state.logSearchQuery || l.message.toLowerCase().includes(state.logSearchQuery.toLowerCase()) || l.type.toLowerCase().includes(state.logSearchQuery.toLowerCase()));
+        return matchCat && matchSearch;
+      });
+
+      document.getElementById('filteredLogCounter').innerText = `Menampilkan ${filtered.length} dari ${state.allLogs.length} log`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:40px 0;">Tidak ada entri log yang cocok dengan filter.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(l => {
+        const badgeColor = getBadgeColor(l.type);
+        return `
+          <div class="log-line" data-log-id="${l.id}">
+            <span class="log-time">${l.timestamp}</span>
+            <span class="log-badge" style="background:${badgeColor.bg}; color:${badgeColor.text}; border:1px solid ${badgeColor.border};">${l.type}</span>
+            <span class="log-msg">${escapeHtml(l.message)}</span>
+            <button class="log-copy-btn" onclick="copyLogById('${l.id}')" title="Salin pesan log ini">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      if (state.autoScrollLogs) {
+        container.scrollTop = container.scrollHeight;
+      }
+    }
+
+    function getBadgeColor(type) {
+      switch (type.toUpperCase()) {
+        case 'CMD': return { bg: 'rgba(99, 102, 241, 0.15)', text: '#818cf8', border: 'rgba(99, 102, 241, 0.3)' };
+        case 'MENFESS': return { bg: 'rgba(168, 85, 247, 0.15)', text: '#c084fc', border: 'rgba(168, 85, 247, 0.3)' };
+        case 'STICKER': return { bg: 'rgba(236, 72, 153, 0.15)', text: '#f472b6', border: 'rgba(236, 72, 153, 0.3)' };
+        case 'NLP': return { bg: 'rgba(16, 185, 129, 0.15)', text: '#34d399', border: 'rgba(16, 185, 129, 0.3)' };
+        case 'ANTI-BAN': return { bg: 'rgba(245, 158, 11, 0.15)', text: '#fbbf24', border: 'rgba(245, 158, 11, 0.3)' };
+        case 'ERROR': return { bg: 'rgba(244, 63, 94, 0.15)', text: '#fb7185', border: 'rgba(244, 63, 94, 0.3)' };
+        default: return { bg: 'rgba(255, 255, 255, 0.08)', text: '#d4d4d8', border: 'rgba(255, 255, 255, 0.15)' };
+      }
+    }
+
+    function setLogCategory(cat) {
+      state.selectedLogCategory = cat;
+      document.querySelectorAll('#logFilterPills .pill-btn').forEach(btn => {
+        if (btn.getAttribute('data-cat') === cat) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+      renderLogs();
+    }
+
+    function filterLogs() {
+      const input = document.getElementById('logSearchInput');
+      state.logSearchQuery = (input ? input.value : '').trim();
+      renderLogs();
+    }
+
+    function toggleLogAutoScroll() {
+      state.autoScrollLogs = !state.autoScrollLogs;
+      const text = document.getElementById('autoScrollText');
+      const jumpBtn = document.getElementById('resumeScrollBtn');
+
+      if (state.autoScrollLogs) {
+        text.innerText = 'Auto-scroll ON';
+        const c = document.getElementById('fullLogContainer');
+        if (c) c.scrollTop = c.scrollHeight;
+        if (jumpBtn) jumpBtn.style.display = 'none';
+      } else {
+        text.innerText = 'Auto-scroll PAUSED';
+      }
+    }
+
+    function resumeAutoScroll() {
+      state.autoScrollLogs = true;
+      document.getElementById('autoScrollText').innerText = 'Auto-scroll ON';
+      const c = document.getElementById('fullLogContainer');
+      if (c) c.scrollTop = c.scrollHeight;
+      const jumpBtn = document.getElementById('resumeScrollBtn');
+      if (jumpBtn) jumpBtn.style.display = 'none';
+    }
+
+    // Scroll listener on log viewer
+    const logViewerEl = document.getElementById('fullLogContainer');
+    if (logViewerEl) {
+      logViewerEl.addEventListener('scroll', () => {
+        const isBottom = logViewerEl.scrollHeight - logViewerEl.scrollTop - logViewerEl.clientHeight < 30;
+        const jumpBtn = document.getElementById('resumeScrollBtn');
+        if (!isBottom && state.autoScrollLogs) {
+          state.autoScrollLogs = false;
+          document.getElementById('autoScrollText').innerText = 'Auto-scroll PAUSED';
+          if (jumpBtn) jumpBtn.style.display = 'inline-flex';
+        } else if (isBottom && !state.autoScrollLogs) {
+          state.autoScrollLogs = true;
+          document.getElementById('autoScrollText').innerText = 'Auto-scroll ON';
+          if (jumpBtn) jumpBtn.style.display = 'none';
+        }
+      });
+    }
+
+    // Safe Log Copy using log ID (Zero escaping / newline injection bugs)
+    function copyLogById(id) {
+      const log = state.allLogs.find(l => l.id === id);
+      if (!log) return;
+      navigator.clipboard.writeText(log.message).then(() => {
+        showToast('success', 'Log Disalin', 'Baris pesan disalin ke clipboard.');
+      });
+    }
+
+    function copyAllFilteredLogs() {
+      const filtered = state.allLogs.filter(l => {
+        const matchCat = (state.selectedLogCategory === 'ALL' || l.type.toUpperCase() === state.selectedLogCategory);
+        const matchSearch = (!state.logSearchQuery || l.message.toLowerCase().includes(state.logSearchQuery.toLowerCase()));
+        return matchCat && matchSearch;
+      });
+      const text = filtered.map(l => `[${l.timestamp}] [${l.type}] ${l.message}`).join('\n');
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('success', 'Semua Log Tersalin', `${filtered.length} entri disalin ke clipboard.`);
+      });
+    }
+
+    async function clearLogsAction() {
+      if (!confirm('Apakah Anda yakin ingin mengosongkan seluruh riwayat log audit?')) return;
+      try {
+        await fetch('/api/actions/clear-logs', { method: 'POST' });
+        state.allLogs = [];
+        renderLogs();
+        renderMiniLogs();
+        showToast('info', 'Log Dibersihkan', 'Riwayat log audit telah dikosongkan.');
+      } catch (e) {
+        showToast('error', 'Gagal', e.message);
+      }
+    }
+
+    function exportLogsAction() {
+      window.open('/api/logs/export', '_blank');
+    }
+
+    async function simulateActivityAction() {
+      try {
+        const res = await fetch('/api/actions/simulate-activity', { method: 'POST' });
+        const d = await res.json();
+        showToast('success', 'Simulasi Berhasil', d.message);
+        updateDashboard(true);
+      } catch (e) {
+        showToast('error', 'Gagal Simulasi', e.message);
+      }
+    }
+
+    // ==================== COMMAND DIRECTORY DATA ====================
+    const COMMANDS_DATA = [
+      { cmd: '.menu', category: 'tools', name: 'Help Menu', desc: 'Menampilkan katalog seluruh fitur yang tersedia dengan navigasi kategori.', usage: '.menu [kategori]', example: '.menu ai' },
+      { cmd: '.ai', category: 'ai', name: 'AI Chat Assistant', desc: 'Bercakap-cakap dan menanyakan hal apa pun ke AI pintar (Pollinations AI).', usage: '.ai <pertanyaan>', example: '.ai apa itu quantum computing?' },
+      { cmd: '.draw', category: 'ai', name: 'AI Image Generator', desc: 'Membuat gambar ilustrasi secara instan berdasarkan deskripsi prompt teks.', usage: '.draw <deskripsi>', example: '.draw futuristic cyberpunk city' },
+      { cmd: '.s / .sticker', category: 'media', name: 'Sticker Maker (Up to 10s)', desc: 'Konversi gambar atau video hingga 10 detik (tanpa dipercepat) menjadi stiker WebP dengan kompresi adaptif.', usage: 'Kirim/reply foto atau video dengan .s', example: '.s' },
+      { cmd: '.svid', category: 'media', name: 'Sound Sticker 10s (Gambar + Suara)', desc: 'Membuat WhatsApp Sound Sticker (audioStickerMessage) hingga 10 detik dari video bersuara (1:1) atau foto + teks TTS.', usage: 'Kirim/reply video dengan .svid atau reply foto dengan .svid <teks>', example: '.svid' },
+      { cmd: '.toimg', category: 'media', name: 'Sticker to Image', desc: 'Mengubah stiker WhatsApp kembali menjadi file foto gambar normal.', usage: 'Reply stiker dengan ketik .toimg', example: '.toimg' },
+      { cmd: '.sreact / .setstiker', category: 'media', name: 'Sticker Annotation (Owner)', desc: 'Menempelkan stiker mengelilingi pinggir bubble pesan menggunakan STICKER_ANNOTATION (associationType 11). Khusus Owner Bot.', usage: '.setstiker [slot] | .sreact <jumlah> [slot]', example: '.sreact 18 troll 18 naga' },
+      { cmd: '.swsaluran', category: 'tools', name: 'Update Status Saluran WA', desc: 'Mempublikasikan Status WhatsApp (teks, foto, video, atau audio) ke Saluran (khusus Owner).', usage: '.swsaluran <teks> atau reply media dengan .swsaluran', example: '.swsaluran Halo pengikut saluran!' },
+      { cmd: '.postsaluran', category: 'tools', name: 'Posting Feed Saluran WA', desc: 'Mengirim postingan ke feed Saluran WhatsApp secara langsung (khusus Owner).', usage: '.postsaluran <teks> atau reply media', example: '.postsaluran Info terbaru hari ini' },
+      { cmd: '.setchannel / .listsaluran', category: 'tools', name: 'Kelola Target Saluran', desc: 'Melihat daftar saluran & mengatur saluran default lewat link atau JID @newsletter.', usage: '.setchannel <link/id>', example: '.listsaluran' },
+      { cmd: '.menfess', category: 'menfess', name: 'Secret Confession', desc: 'Mengirimkan pesan rahasia anonim ke nomor tujuan dengan proteksi opt-out & rate limiter.', usage: '.menfess nomor|pengirim|pesan', example: '.menfess 08123456789|Secret Admirer|Semangat ya!' },
+      { cmd: '.gempa', category: 'tools', name: 'BMKG Info Gempa', desc: 'Data seismik gempa bumi terkini BMKG real-time beserta peta guncangan (shakemap).', usage: '.gempa', example: '.gempa' },
+      { cmd: '.cuaca', category: 'tools', name: 'Prakiraan Cuaca', desc: 'Memeriksa cuaca, suhu, kelembaban, dan angin kota secara langsung.', usage: '.cuaca <kota>', example: '.cuaca Jakarta' },
+      { cmd: '.calc', category: 'tools', name: 'Kalkulator Pintar', desc: 'Evaluasi ekspresi perhitungan aritmatika dan matematika dengan aman.', usage: '.calc <ekspresi>', example: '.calc 25 * 4 + 10^2' },
+      { cmd: '.quote', category: 'fun', name: 'Quotes Inspiratif', desc: 'Kumpulan kutipan kata-kata bijak motivasi dan inspirasi kehidupan.', usage: '.quote', example: '.quote' },
+      { cmd: '.fakta', category: 'fun', name: 'Fakta Unik Dunia', desc: 'Fakta sains, sejarah, dan ilmu pengetahuan menarik di dunia.', usage: '.fakta', example: '.fakta' },
+      { cmd: '.pantun', category: 'fun', name: 'Pantun Lucu & Jenaka', desc: 'Koleksi pantun menghibur dan jenaka khas nusantara.', usage: '.pantun', example: '.pantun' },
+      { cmd: '.dadu', category: 'fun', name: 'Lempar Dadu', desc: 'Melempar dadu virtual acak 1 sampai 6 untuk game atau undian.', usage: '.dadu', example: '.dadu' },
+      { cmd: '.koin', category: 'fun', name: 'Lempar Koin', desc: 'Permainan lempar koin (Gambar atau Angka) untuk menentukan pilihan.', usage: '.koin', example: '.koin' },
+      { cmd: '.tagall / .hidetag / .tagadmin', category: 'group', name: 'Mention & Panggil Admin', desc: 'Menandai semua member, mention senyap, atau memanggil seluruh Admin grup.', usage: '.tagall <pesan>', example: '.tagadmin ada spammer!' },
+      { cmd: '.kick / .add / .promote / .demote', category: 'group', name: 'Kontrol Anggota & Admin', desc: 'Mengeluarkan, menambah, mengangkat, atau menurunkan jabatan admin anggota grup.', usage: '.kick @user', example: '.promote @628123456' },
+      { cmd: '.warn / .muteuser / .del', category: 'group', name: 'Moderasi & Shadow Mute', desc: 'Sistem 3x peringatan auto-kick, shadow-mute (auto-hapus pesan user), dan hapus pesan siapa saja.', usage: '.warn @user [alasan]', example: '.muteuser @user' },
+      { cmd: '.antilink / .antitoxic / .antivirtex', category: 'group', name: 'Auto-Moderation 24/7', desc: 'Hapus otomatis tautan promosi, kata kasar, virtex crash, dan tagall massal non-admin.', usage: '.antilink on/off', example: '.antilink on' },
+      { cmd: '.antidelete / .rvo', category: 'group', name: 'Anti-Delete & Read View-Once', desc: 'Bongkar pesan yang dihapus anggota di grup & buka kembali foto/video sekali lihat.', usage: '.antidelete on | .rvo (reply)', example: '.rvo' },
+      { cmd: '.welcome / .goodbye', category: 'group', name: 'Sambutan Otomatis Grup', desc: 'Menyambut member baru & melepas member keluar dengan pesan kustom.', usage: '.welcome on | .setwelcome <teks>', example: '.welcome on' },
+      { cmd: '.approve / .reqlist / .reqacc', category: 'group', name: 'Antrean & Pengaturan Grup', desc: 'Kelola permintaan masuk grup, pesan sementara (.ephemeral), link grup, pin, dan foto profil grup.', usage: '.reqacc all | .ephemeral 7d', example: '.reqlist' },
+      { cmd: '.poll / .quiz', category: 'group', name: 'Polling & Kuis Interaktif', desc: 'Membuat polling suara atau kuis dengan kunci jawaban benar langsung di grup.', usage: '.poll Judul|Opsi1|Opsi2', example: '.poll Mabar?|Gas|Skip' },
+      { cmd: '.botoff / .boton / .listgrup', category: 'group', name: 'Disable Bot Per Grup (DM Owner)', desc: 'Bungkam bot sepenuhnya di grup yang sudah punya bot lain agar tidak tabrakan. Wajib dijalankan dari DM Owner (diam total di dalam grup).', usage: '.botoff <id_grup> | .boton <id_grup> | .listgrup', example: '.botoff 120363xxx@g.us' },
+      { cmd: '.ai / .agent', category: 'ai', name: 'Agentic AI (Google ADK)', desc: 'Asisten AI otonom berbasis Google ADK untuk chat, buat Status WA, buat grup, kelola saluran, dan auto-mod (Owner & Whitelist).', usage: '.ai <instruksi bebas>', example: '.ai buatkan grup Tim Kerja dengan 08123456789' },
+      { cmd: '.aiallow / .airevoke / .ailist', category: 'ai', name: 'Kontrol Akses Agentic AI', desc: 'Owner mengizinkan atau mencabut akses nomor tertentu untuk memakai Agentic AI.', usage: '.aiallow <nomor/@mention>', example: '.aiallow 08123456789' },
+      { cmd: '.setapikey / .setaimodel', category: 'ai', name: 'Konfigurasi Gemini ADK', desc: 'Atur Gemini API Key (khusus DM Owner) dan model ADK aktif.', usage: '.setapikey <key> | .setaimodel <model>', example: '.setaimodel gemini-2.5-flash' },
+      { cmd: '.reportagent on/off', category: 'ai', name: 'Agent Report Webhook API', desc: 'Aktifkan penerimaan laporan otomatis via REST API POST /api/agent-report (JSON judul & desc).', usage: '.reportagent on | .reportagent off | .reportagent status', example: '.reportagent on' },
+      { cmd: '.tanya / .draw', category: 'ai', name: 'Tanya AI & Image Gen', desc: 'Tanya jawab AI umum serta membuat gambar dari prompt teks.', usage: '.tanya <soal> | .draw <prompt>', example: '.tanya apa itu foton' },
+      { cmd: '.ping', category: 'tools', name: 'Speed & Ping', desc: 'Memeriksa kecepatan respon bot dan status koneksi socket Baileys.', usage: '.ping', example: '.ping' },
+      { cmd: '.owner', category: 'tools', name: 'Kontak Pemilik', desc: 'Menampilkan nomor kontak resmi pemilik bot WhatsApp.', usage: '.owner', example: '.owner' }
+    ];
+
+    let activeCmdCategory = 'all';
+    let cmdSearchQuery = '';
+
+    function renderCommands() {
+      const container = document.getElementById('commandsGridContainer');
+      if (!container) return;
+
+      const filtered = COMMANDS_DATA.filter(c => {
+        const matchCat = (activeCmdCategory === 'all' || c.category === activeCmdCategory);
+        const matchSearch = (!cmdSearchQuery || 
+          c.cmd.toLowerCase().includes(cmdSearchQuery.toLowerCase()) || 
+          c.name.toLowerCase().includes(cmdSearchQuery.toLowerCase()) ||
+          c.desc.toLowerCase().includes(cmdSearchQuery.toLowerCase())
+        );
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:32px 0; color:var(--text-muted);">Tidak ada perintah yang cocok.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        let tagColor = 'var(--cyan)';
+        let tagBg = 'var(--cyan-bg)';
+        if (c.category === 'ai') { tagColor = 'var(--indigo)'; tagBg = 'var(--indigo-bg)'; }
+        if (c.category === 'media') { tagColor = 'var(--pink)'; tagBg = 'var(--pink-bg)'; }
+        if (c.category === 'menfess') { tagColor = 'var(--purple)'; tagBg = 'var(--purple-bg)'; }
+        if (c.category === 'fun') { tagColor = 'var(--amber)'; tagBg = 'var(--amber-bg)'; }
+        if (c.category === 'group') { tagColor = 'var(--emerald)'; tagBg = 'var(--emerald-bg)'; }
+
+        return `
+          <div class="cmd-card">
+            <div>
+              <div class="cmd-top">
+                <span class="cmd-trigger">${c.cmd}</span>
+                <span class="badge" style="background:${tagBg}; color:${tagColor}; font-size:10px;">${c.category}</span>
+              </div>
+              <div class="cmd-name">${c.name}</div>
+              <div class="cmd-desc">${c.desc}</div>
+            </div>
+            <div class="cmd-footer">
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:200px;">Contoh: ${escapeHtml(c.example)}</span>
+              <button class="btn btn-icon" onclick="copyCommand('${c.cmd}')" title="Salin syntax">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setCmdCategory(cat) {
+      activeCmdCategory = cat;
+      document.querySelectorAll('#cmdCategoryPills .pill-btn').forEach(btn => {
+        if (btn.getAttribute('data-cat') === cat) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+      renderCommands();
+    }
+
+    function filterCommands() {
+      const input = document.getElementById('cmdSearchInput');
+      cmdSearchQuery = (input ? input.value : '').trim();
+      renderCommands();
+    }
+
+    function copyCommand(cmd) {
+      navigator.clipboard.writeText(cmd).then(() => {
+        showToast('success', 'Syntax Disalin', `"${cmd}" disalin ke clipboard.`);
+      });
+    }
+
+    // ==================== INTERACTIVE TESTER ====================
+    function setNlpPreset(text) {
+      document.getElementById('playgroundNlpInput').value = text;
+      runNlpTest();
+    }
+
+    async function runNlpTest() {
+      const input = document.getElementById('playgroundNlpInput');
+      const text = (input ? input.value : '').trim();
+      if (!text) {
+        showToast('warning', 'Input Kosong', 'Harap masukkan teks uji yang ingin dianalisis.');
+        return;
+      }
+
+      const btn = document.getElementById('runNlpBtn');
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<span>Menganalisis...</span>';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/actions/test-nlp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, senderName: 'Tester' })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Gagal analisis NLP');
+
+        const box = document.getElementById('nlpResultBox');
+        box.classList.add('active');
+
+        const result = data.result || {};
+        document.getElementById('nlpIntentBadge').innerText = (result.type || 'UNKNOWN').toUpperCase();
+        document.getElementById('nlpLatencyText').innerText = data.latencyMs + ' ms';
+
+        let content = result.content;
+        if (result.type === 'command') {
+          content = `Mendeteksi perintah: .${result.command} (Fuzzy Intent Suggestion)`;
+        }
+        document.getElementById('nlpResponseContent').innerText = content || '-';
+
+        showToast('success', 'NLP Berhasil', `Intent: ${(result.type || '').toUpperCase()} (${data.latencyMs}ms)`);
+      } catch (err) {
+        showToast('error', 'Gagal Analisis', err.message);
+      } finally {
+        btn.innerHTML = orig;
+        btn.disabled = false;
+      }
+    }
+
+    async function runFeatureTest(feature, param = '') {
+      showToast('info', 'Menghubungi API...', `Meminta data untuk fitur "${feature}"...`);
+      try {
+        const res = await fetch('/api/actions/test-feature', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ feature, param })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Gagal eksekusi fitur');
+
+        const box = document.getElementById('featureResultBox');
+        box.classList.add('active');
+
+        document.getElementById('featureNameText').innerText = feature.toUpperCase();
+        document.getElementById('featureLatencyText').innerText = data.latencyMs + ' ms';
+
+        const contentElem = document.getElementById('featureResponseContent');
+        const imgContainer = document.getElementById('featureImageContainer');
+        const imgElem = document.getElementById('featureResultImage');
+
+        if (feature === 'gempa' && typeof data.result === 'object') {
+          contentElem.innerText = data.result.text || '-';
+          if (data.result.imageUrl) {
+            imgElem.src = data.result.imageUrl;
+            imgContainer.style.display = 'block';
+          } else {
+            imgContainer.style.display = 'none';
+          }
+        } else {
+          imgContainer.style.display = 'none';
+          contentElem.innerText = typeof data.result === 'string' ? data.result : JSON.stringify(data.result, null, 2);
+        }
+
+        showToast('success', 'Data Diperoleh', `Fitur ${feature} selesai (${data.latencyMs}ms)`);
+      } catch (e) {
+        showToast('error', 'Gagal Fitur', e.message);
+      }
+    }
+
+    // String Sanitization Helper
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Keyboard Shortcuts Navigation
+    document.addEventListener('keydown', (e) => {
+      // Ignore if user is currently typing in an input
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) {
+        if (e.key === 'Escape') e.target.blur();
+        return;
+      }
+
+      if (e.key === '1') switchTab('overview');
+      else if (e.key === '2') switchTab('logs');
+      else if (e.key === '3') switchTab('antiban');
+      else if (e.key === '4') switchTab('commands');
+      else if (e.key === '5') switchTab('playground');
+      else if (e.key === 'r' || e.key === 'R') manualRefresh();
+      else if (e.key === '/') {
+        e.preventDefault();
+        if (state.activeTab === 'logs') {
+          document.getElementById('logSearchInput')?.focus();
+        } else if (state.activeTab === 'commands') {
+          document.getElementById('cmdSearchInput')?.focus();
+        } else if (state.activeTab === 'playground') {
+          document.getElementById('playgroundNlpInput')?.focus();
+        }
+      }
+    });
+
+    // Inisialisasi awal saat halaman dibuka
+    document.addEventListener('DOMContentLoaded', () => {
+      updateDashboard(true);
+      state.refreshTimerId = setInterval(() => updateDashboard(false), state.refreshIntervalMs);
+      renderCommands();
+    });
+  </script>
+</body>
+</html>
