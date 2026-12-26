@@ -1,12 +1,48 @@
 {
-  "name": "botwa",
+  "name": "baileys-adk",
   "version": "1.0.0",
-  "description": "WhatsApp bot berbasis Node.js (elaina-baileys), Google ADK agent, sticker tools, manajemen grup, dan web dashboard.",
+  "description": "WhatsApp automation runtime built on elaina-baileys and Google ADK with multi-LLM failover, group moderation, sticker tools, webhook reporting, and web dashboard.",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "start": "node index.js"
   },
-  "type": "module",
+  "files": [
+    "index.js",
+    "config.js",
+    "lib/",
+    "src/",
+    "README.md",
+    "ANTI_BAN_GUIDE.md",
+    "LICENSE",
+    ".env.example",
+    "tsconfig.agent.json"
+  ],
+  "keywords": [
+    "whatsapp",
+    "baileys",
+    "elaina-baileys",
+    "google-adk",
+    "agentic-ai",
+    "automation",
+    "group-moderation",
+    "sticker",
+    "websocket",
+    "dashboard"
+  ],
+  "author": "Daffa Aditya",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/daffa-aditya-p/botWa.git"
+  },
+  "homepage": "https://github.com/daffa-aditya-p/botWa#readme",
+  "bugs": {
+    "url": "https://github.com/daffa-aditya-p/botWa/issues"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "dependencies": {
     "@google/adk": "^2.5.0",
     "@rexxhayanasi/elaina-baileys": "github:rexxzyid/elaina-baileys",
