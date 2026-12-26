@@ -29,6 +29,16 @@ export const config = {
     apiToken: process.env.DASHBOARD_API_TOKEN || ''
   },
 
+  // Mini Browser in-bubble (HTML + WebSocket wss:// lewat Cloudflare Tunnel)
+  browser: {
+    enabled: true,
+    wsUrl: process.env.BROWSER_WS_URL || 'wss://app.daffadev.my.id/ws/browser',
+    tokenTtlMs: 30 * 60 * 1000,
+    maxConnections: 10,
+    maxImageBytes: 120 * 1024,
+    cooldownMs: 8000
+  },
+
   nlp: {
     autoReplyPrivate: true,
     replyMentionsGroup: true

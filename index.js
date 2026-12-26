@@ -50,6 +50,7 @@ import {
 import { handleGroupCommand } from './lib/groupCommands.js';
 import { handleAgentCommand } from './lib/agentCommands.js';
 import { handleStickerAnnotationCommand } from './lib/stickerAnnotation.js';
+import { handleMiniBrowserCommand, attachBrowserWebSocket } from './lib/miniBrowser.js';
 import {
   useSafeMultiFileAuthState,
   clearAuthFilesOnly,
@@ -122,7 +123,11 @@ async function startBot() {
   if (config.dashboard?.enabled && !dashboardStarted) {
     dashboardStarted = true;
     startDashboard(config.dashboard.port)
-      .then(() => {
+      .then((server) => {
+        if (config.browser?.enabled !== false) {
+          attachBrowserWebSocket(server);
+          log.success(`Mini Browser WS aktif di path: /ws/browser (target: ${config.browser?.wsUrl})`);
+        }
         log.success(`Web Dashboard aktif di: http://localhost:${config.dashboard.port}`);
       })
       .catch((e) => log.warn(`Web Dashboard info: ${e.message}`));
@@ -1139,6 +1144,16 @@ async function startBot() {
           }
 
           default: {
+            const handledBrowser = await handleMiniBrowserCommand({
+              sock,
+              senderJid,
+              m,
+              command,
+              args,
+              pushName
+            });
+            if (handledBrowser) break;
+
             const handledAnnotation = await handleStickerAnnotationCommand({
               sock,
               senderJid,

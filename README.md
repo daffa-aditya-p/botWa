@@ -24,6 +24,7 @@ OWNER_NUMBER=628xxxxxxxxxx
 GOOGLE_GENAI_API_KEY=isi_api_key_gemini
 GROQ_API_KEY=isi_api_key_groq
 DASHBOARD_API_TOKEN=opsional_token_webhook
+BROWSER_WS_URL=wss://domain-anda/ws/browser
 ```
 
 Jalankan bot:
@@ -68,6 +69,7 @@ Dibangun dengan `@google/adk` (`src/agent/`) dan memiliki failover otomatis lint
 
 ### Menfess, Tools, dan Hiburan
 - `.menfess nomor|from|pesan` (DM) dengan cek nomor WA, filter kata kasar, daftar opt-out (`STOP`), dan cooldown 2 menit setelah kirim berhasil.
+- `.openlink <url/kata kunci>` / `.browse` / `.web` — Buka reader/mini browser interaktif langsung di dalam bubble chat WhatsApp Android (`MB.sendHtmlApp`) dengan navigasi live via WebSocket (`/ws/browser`), preview YouTube oEmbed + thumbnail inline, dan filter anti-SSRF (IP/DNS/redirect).
 - `.tanya`, `.draw`, `.gempa`, `.cuaca`, `.calc`, `.quote`, `.fakta`, `.pantun`, `.dadu`, `.koin`, `.apakah`, `.rate`, `.ping`, `.speed`, `.info`, `.owner`.
 
 ## Web Dashboard dan Webhook Laporan
@@ -114,6 +116,7 @@ lib/
   channel.js                Operasi saluran WhatsApp dan validasi owner
   agentCommands.js          Perintah .ai, whitelist, konfigurasi key/model, .reportagent
   reportAgent.js            Target penerima dan dispatcher laporan REST API
+  miniBrowser.js            Mini browser in-bubble (HTML + WebSocket /ws/browser)
   whatsappFormat.js         Konversi Markdown standar ke format WhatsApp
   menfess.js                Pengiriman menfess, opt-out, dan cooldown
   nlp.js                    Deteksi intent lokal dan filter kata kasar

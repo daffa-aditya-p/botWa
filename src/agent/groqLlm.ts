@@ -27,7 +27,7 @@ export function clearGroqModelCooldowns(): void {
 
 export function isRateLimitError(status: number, message: string): boolean {
   if (status === 429) return true;
-  return /rate limit|too many requests|tokens per minute|itpm|tpm|rpm|tpd|quota/i.test(message);
+  return /ALL_MODELS_RATE_LIMITED|rate limit|too many requests|tokens per minute|itpm|tpm|rpm|tpd|quota/i.test(message);
 }
 
 function parseRetryAfterMs(message: string): number {
