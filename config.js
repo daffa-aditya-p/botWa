@@ -29,9 +29,10 @@ export const config = {
     apiToken: process.env.DASHBOARD_API_TOKEN || ''
   },
 
-  // Mini Browser in-bubble (HTML + WebSocket wss:// lewat Cloudflare Tunnel)
+  // Mini Browser in-bubble (Reader Mode default karena CSP WebView WA memblokir connect-src 'none')
   browser: {
     enabled: true,
+    liveWs: false,
     wsUrl: process.env.BROWSER_WS_URL || 'wss://app.daffadev.my.id/ws/browser',
     tokenTtlMs: 30 * 60 * 1000,
     maxConnections: 10,
