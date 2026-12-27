@@ -51,7 +51,7 @@ import { handleGroupCommand } from './lib/groupCommands.js';
 import { handleAgentCommand } from './lib/agentCommands.js';
 import { handleStickerAnnotationCommand } from './lib/stickerAnnotation.js';
 import { handleMiniBrowserCommand, attachBrowserWebSocket } from './lib/miniBrowser.js';
-import { handleChessCommand } from './lib/chessGame.js';
+import { handleChessCommand, closeRookEngine } from './lib/chessGame.js';
 import {
   useSafeMultiFileAuthState,
   clearAuthFilesOnly,
@@ -1230,6 +1230,7 @@ async function gracefulShutdown(signal) {
     log.warn(`Flush auth warning: ${e.message}`);
   }
   cleanupActiveSocket();
+  closeRookEngine();
   log.success('Sesi tersimpan aman. Bot berhenti.');
   process.exit(0);
 }
