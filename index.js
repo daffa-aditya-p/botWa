@@ -26,7 +26,7 @@ import {
   calculateMath
 } from './lib/features.js';
 import { createSticker, createSoundSticker, stickerToImage } from './lib/sticker.js';
-import { startDashboard, updateDashboardStatus, incrementMetric, addDashboardLog, setActiveWhatsAppSocket } from './lib/dashboard.js';
+import { startDashboard, updateDashboardStatus, incrementMetric, addDashboardLog, setActiveWhatsAppSocket, getActiveWhatsAppSocket, getDashboardApp } from './lib/dashboard.js';
 import { sendMenfess, addOptOut } from './lib/menfess.js';
 import { processNLP } from './lib/nlp.js';
 import {
@@ -52,6 +52,7 @@ import { handleAgentCommand } from './lib/agentCommands.js';
 import { handleStickerAnnotationCommand } from './lib/stickerAnnotation.js';
 import { handleMiniBrowserCommand, attachBrowserWebSocket } from './lib/miniBrowser.js';
 import { handleChessCommand, closeRookEngine } from './lib/chessGame.js';
+import { attachChessRoutes, attachChessWebSocket } from './lib/chessArena.js';
 import {
   useSafeMultiFileAuthState,
   clearAuthFilesOnly,
@@ -125,10 +126,34 @@ async function startBot() {
     dashboardStarted = true;
     startDashboard(config.dashboard.port)
       .then((server) => {
-        if (config.browser?.enabled !== false) {
-          attachBrowserWebSocket(server);
+        attachChessRoutes(getDashboardApp());
+        const browserWss = config.browser?.enabled !== false
+          ? attachBrowserWebSocket(server, { noServer: true })
+          : null;
+        const chessWss = attachChessWebSocket(server, {
+          noServer: true,
+          getWaSock: () => getActiveWhatsAppSocket()
+        });
+        server.on('upgrade', (req, socket, head) => {
+          let pathname = '/';
+          try {
+            pathname = new URL(req.url || '/', 'http://localhost').pathname;
+          } catch {
+            socket.destroy();
+            return;
+          }
+          if (browserWss && pathname === '/ws/browser') {
+            browserWss.handleUpgrade(req, socket, head, (ws) => browserWss.emit('connection', ws, req));
+          } else if (pathname === '/ws/chess') {
+            chessWss.handleUpgrade(req, socket, head, (ws) => chessWss.emit('connection', ws, req));
+          } else {
+            socket.destroy();
+          }
+        });
+        if (browserWss) {
           log.success(`Mini Browser WS aktif di path: /ws/browser (target: ${config.browser?.wsUrl})`);
         }
+        log.success(`Live Chess Arena aktif di path: /chess/:roomId & /ws/chess`);
         log.success(`Web Dashboard aktif di: http://localhost:${config.dashboard.port}`);
       })
       .catch((e) => log.warn(`Web Dashboard info: ${e.message}`));
@@ -1145,9 +1170,14 @@ async function startBot() {
           }
 
           default: {
+            const chessActorJid = isGroup ? (m.key.participantAlt || m.key.participant || senderJid) : senderJid;
+            const chessMentioned = msgContent[messageType]?.contextInfo?.mentionedJid || [];
             const handledChess = await handleChessCommand({
               sock,
               senderJid,
+              isGroup,
+              actorJid: chessActorJid,
+              mentionedJids: chessMentioned,
               m,
               command,
               args,
