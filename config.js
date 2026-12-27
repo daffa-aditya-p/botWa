@@ -40,6 +40,14 @@ export const config = {
     cooldownMs: 8000
   },
 
+  // Catur in-bubble berbasis Rook-NNUE 3.0 (native C++ UCI di Termux)
+  chess: {
+    rookBin: process.env.ROOK_BIN || '/data/data/com.termux/files/home/rook-nnue/rook-v3-cl',
+    rookEval: process.env.ROOK_EVAL || '/data/data/com.termux/files/home/rook-nnue/rook-nnue.bin',
+    defaultElo: 1800,
+    defaultMovetimeMs: 500
+  },
+
   nlp: {
     autoReplyPrivate: true,
     replyMentionsGroup: true

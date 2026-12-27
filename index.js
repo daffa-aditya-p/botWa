@@ -51,6 +51,7 @@ import { handleGroupCommand } from './lib/groupCommands.js';
 import { handleAgentCommand } from './lib/agentCommands.js';
 import { handleStickerAnnotationCommand } from './lib/stickerAnnotation.js';
 import { handleMiniBrowserCommand, attachBrowserWebSocket } from './lib/miniBrowser.js';
+import { handleChessCommand } from './lib/chessGame.js';
 import {
   useSafeMultiFileAuthState,
   clearAuthFilesOnly,
@@ -1144,6 +1145,16 @@ async function startBot() {
           }
 
           default: {
+            const handledChess = await handleChessCommand({
+              sock,
+              senderJid,
+              m,
+              command,
+              args,
+              pushName
+            });
+            if (handledChess) break;
+
             const handledBrowser = await handleMiniBrowserCommand({
               sock,
               senderJid,
