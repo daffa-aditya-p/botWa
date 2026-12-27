@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node index.js",
-    "dev": "node --watch --watch-preserve-output --watch-path=index.js --watch-path=config.js --watch-path=lib --watch-path=src index.js"
+    "dev": "node scripts/dev.mjs",
+    "tunnel": "node scripts/dev.mjs --tunnel-only"
   },
   "files": [
     "index.js",
